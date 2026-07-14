@@ -4,15 +4,26 @@ A .NET tool that automates [Git Bisect](https://git-scm.com/docs/git-bisect) wit
 
 ## Why?
 
-You know *what* broke — your Playwright test fails. You know roughly *when* — a range of commits. But manually bisecting and running the browser test at each step is tedious and error-prone. Playsect handles the entire workflow: bisecting, checking out each commit, building, running Playwright, and marking commits as good or bad.
+You know _what_ broke — your Playwright test fails. You know roughly _when_ — a range of commits. But manually bisecting and running the browser test at each step is tedious and error-prone. Playsect handles the entire workflow: bisecting, checking out each commit, building, running Playwright, and marking commits as good or bad.
 
 ## How It Works
 
-1. You provide a Git range (`--good` and `--bad` commits) and a Playwright test.
-2. Playsect runs `git bisect start`.
-3. For each commit, it checks out the code, builds the project, and runs the Playwright test.
-4. If the test passes, that commit is marked `good`. If it fails, it's marked `bad`.
-5. Git Bisect narrows down to the exact commit that introduced the failure.
+All the user needs to do is to identify a test.
+
+1. Runs the test against `HEAD`.
+2. If the test passes, there is no regression to bisect.
+3. If the test fails, search backwards through history using exponentially increasing offsets:
+   - `HEAD~1`
+   - `HEAD~2`
+   - `HEAD~4`
+   - `HEAD~8`
+   - `HEAD~16`
+   - ...
+4. Continue until a known good revision is found.
+5. Start `git bisect` using:
+   - Good revision: the first passing revision found.
+   - Bad revision: `HEAD`.
+6. Allow `git bisect` to perform the binary search between those two revisions, running the test after each checkout until the first bad commit is identified.
 
 ## Prerequisites
 
@@ -42,17 +53,17 @@ playsect bisect --bad HEAD~20 --good HEAD~5 --test "tests/MyTest.cs"
 
 ### Options
 
-| Flag | Description |
-|------|-------------|
-| `--bad` | The commit known to have the regression (required) |
-| `--good` | The commit known to be working (required) |
-| `--test` | Path to the Playwright test file or test name to run (required) |
-| `--project` | Path to the .csproj to build at each step (default: auto-detect) |
-| `--build-command` | Custom build command to run at each commit (default: `dotnet build`) |
-| `--test-command` | Custom test command to run Playwright (default: auto-detected) |
-| `--setup` | Shell command to run after checkout but before build (e.g. `dotnet restore`) |
-| `--timeout` | Timeout in seconds for each Playwright test run (default: 120) |
-| `--verbose` | Print full build and test output for each commit |
+| Flag              | Description                                                                  |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `--bad`           | The commit known to have the regression (required)                           |
+| `--good`          | The commit known to be working (required)                                    |
+| `--test`          | Path to the Playwright test file or test name to run (required)              |
+| `--project`       | Path to the .csproj to build at each step (default: auto-detect)             |
+| `--build-command` | Custom build command to run at each commit (default: `dotnet build`)         |
+| `--test-command`  | Custom test command to run Playwright (default: auto-detected)               |
+| `--setup`         | Shell command to run after checkout but before build (e.g. `dotnet restore`) |
+| `--timeout`       | Timeout in seconds for each Playwright test run (default: 120)               |
+| `--verbose`       | Print full build and test output for each commit                             |
 
 ### Example
 
@@ -101,11 +112,11 @@ Bisect complete!
 
 ## Exit Codes
 
-| Code | Meaning |
-|------|---------|
-| 0 | Bisect completed, bad commit found |
-| 1 | Error (invalid arguments, git error, build failure) |
-| 2 | Bisect completed but could not narrow to a single commit |
+| Code | Meaning                                                  |
+| ---- | -------------------------------------------------------- |
+| 0    | Bisect completed, bad commit found                       |
+| 1    | Error (invalid arguments, git error, build failure)      |
+| 2    | Bisect completed but could not narrow to a single commit |
 
 ## Development
 
