@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="Playsect.Bisect.Git.Tests/Playsect.Bisect.Git.Tests.csproj" />
   <Project Path="Playsect.Bisect.Git/Playsect.Bisect.Git.csproj" />
+  <Project Path="Playsect.Cli/Playsect.Cli.csproj" />
   <Project Path="Playsect.Shared/Playsect.Shared.csproj" />
 </Solution>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <accessability>internal</accessability>
+
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0,
+      Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0,
+      Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="Welcome.MainPanel.Heading" xml:space="preserve">
+  <value>Welcome to Playsect</value>
+</data>
+
+  <data name="Welcome.MainPanel.Content" xml:space="preserve">
+  <value>Playsect automates Git Bisect using Playwright tests to identify the commit that introduced a regression.
+
+Select an option to begin.</value>
+</data>
+
+  <data name="Welcome.HelpPanel.Heading" xml:space="preserve">
+  <value>How It Works</value>
+</data>
+
+  <data name="Welcome.HelpPanel.Content" xml:space="preserve">
+  <value>• Select the Playwright test that reproduces the regression.
+• Playsect searches for the last known good commit.
+• Git Bisect performs a binary search through history.
+• The test is executed automatically at each step.
+• The first bad commit is reported.</value>
+</data>
+
+</root>
