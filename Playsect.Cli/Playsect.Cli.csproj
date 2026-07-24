@@ -15,4 +15,7 @@
     <PackageReference Include="D20Tek.Spectre.Console.Extensions" Version="1.56.1" />
     <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.10" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Playsect.TestRecorder.Playwright\Playsect.TestRecorder.Playwright.csproj" />
+  </ItemGroup>
 </Project>
