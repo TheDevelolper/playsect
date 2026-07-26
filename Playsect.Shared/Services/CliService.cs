@@ -7,24 +7,24 @@ namespace Playsect.Shared.Services;
 
 public interface ICliService : ICommandLineTool
 {
-    Task<BufferedCommandResult> RunCommandWithArgs(string args);
+    Task<BufferedCommandResult> RunCommandWithArgs(string executableName, string args);
 }
 
-public class CliService(string executableName) : ICliService
+public class CliService() : ICliService
 {
-    private Command Command { get; set; } = new Command(executableName);
-
-    public virtual async Task<BufferedCommandResult> RunCommandWithArgs(string args)
+    public virtual async Task<BufferedCommandResult> RunCommandWithArgs(string executableName, string args)
     {
-        var result = await Command
+        Command command = new(executableName);
+
+        var result = await command
         .WithArguments(args)
         .ExecuteBufferedAsync();
         return result;
     }
 
-    public virtual async Task<bool> IsInstalled()
+    public virtual async Task<bool> IsInstalled(string executableName)
     {
-        var result = await RunCommandWithArgs("--version");
+        var result = await RunCommandWithArgs(executableName, "--version");
         return result;
     }
 }
