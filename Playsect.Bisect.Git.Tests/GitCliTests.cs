@@ -10,7 +10,6 @@ public class GitCliTests
 {
     const string PreviousRevision = "HEAD~1";
     const string MasterBranch = "master";
-
     public required GitService Git;
 
     public GitCliTests()
