@@ -1,14 +1,6 @@
-using System.Resources;
-
 using Microsoft.Extensions.DependencyInjection;
 
 using CliWrap.Buffered;
-
-using Playsect.Shared.Contracts;
-using Playsect.Bisect.Git;
-using Playsect.Shared.Services;
-
-using Moq;
 
 using Playsect.Shared.Services;
 
