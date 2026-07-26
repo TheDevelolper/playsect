@@ -56,9 +56,9 @@ public class GitService(CliService cli) : ICommandLineTool, IBisectable
         return result;
     }
 
-    public async Task<bool> IsInstalledAsync()
+    public async Task<bool> IsInstalled()
     {
-        var result = await cli.IsInstalledAsync();
+        var result = await cli.IsInstalled();
         return result;
     }
 }

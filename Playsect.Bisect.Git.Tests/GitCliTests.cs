@@ -42,7 +42,7 @@ public class GitCliTests
     [Fact]
     public async Task ChecksGitInstalled()
     {
-        var actual = await Git.IsInstalledAsync();
+        var actual = await Git.IsInstalled();
         Assert.True(actual);
     }
 

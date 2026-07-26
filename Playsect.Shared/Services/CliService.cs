@@ -10,9 +10,9 @@ public interface ICliService : ICommandLineTool
     Task<BufferedCommandResult> RunCommandWithArgs(string args);
 }
 
-public class CliService(Command command) : ICliService
+public class CliService(string executableName) : ICliService
 {
-    private Command Command { get; set; } = command;
+    private Command Command { get; set; } = new Command(executableName);
 
     public virtual async Task<BufferedCommandResult> RunCommandWithArgs(string args)
     {
@@ -22,7 +22,7 @@ public class CliService(Command command) : ICliService
         return result;
     }
 
-    public virtual async Task<bool> IsInstalledAsync()
+    public virtual async Task<bool> IsInstalled()
     {
         var result = await RunCommandWithArgs("--version");
         return result;

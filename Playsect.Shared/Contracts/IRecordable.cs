@@ -2,6 +2,6 @@ namespace Playsect.Shared.Contracts;
 
 public interface IRecordable
 {
-    Task Record();
+    Task Record(Uri startUrl);
 }
 
