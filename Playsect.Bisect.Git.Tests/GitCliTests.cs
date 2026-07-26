@@ -1,61 +1,81 @@
-﻿using CliWrap.Buffered;
+using System.Resources;
+
+using Microsoft.Extensions.DependencyInjection;
+
+using CliWrap.Buffered;
 
 using Playsect.Shared.Contracts;
 using Playsect.Bisect.Git;
+using Playsect.Shared.Services;
 
-namespace Playsect.Git.Tests;
+using Moq;
 
-public partial class GitCliTests
+using Playsect.Shared.Services;
+
+namespace Playsect.Bisect.Git.Tests;
+
+public class GitCliTests
 {
-    const string previousRevision = "HEAD~1";
+    const string PreviousRevision = "HEAD~1";
+    const string MasterBranch = "master";
 
-    const string masterBranch = "master";
+    public required GitService Git;
+
+    public GitCliTests()
+    {
+        var services = new ServiceCollection();
+        services.AddTransient<CliWrap.Command>(_ => new("git"));
+        services.AddTransient<CliService>();
+        services.AddTransient<GitService>();
+
+        var provider = services.BuildServiceProvider();
+
+        Git = provider.GetRequiredService<GitService>();
+    }
 
     [Fact]
     public void CreatesInstance()
     {
-        ICommandLineTool git = new GitService();
-        Assert.NotNull(git);
+        Assert.NotNull(Git);
     }
 
     [Fact]
     public async Task ChecksGitInstalled()
     {
-        ICommandLineTool git = new GitService();
-
-        var actual = await git.IsInstalledAsync();
-
+        var actual = await Git.IsInstalled();
         Assert.True(actual);
     }
 
     [Fact]
     public async Task CanStartABisect()
     {
-        IBisectable git = new GitService();
-        await git.BisectReset();
+        try
+        {
+            await Git.BisectReset();
 
-        BufferedCommandResult result = await git.BisectStart();
-        await git.BisectReset();
+            BufferedCommandResult result = await Git.BisectStart();
 
-        string expected = $"status: waiting for both good and bad commits{Environment.NewLine}";
-        string actual = result.StandardOutput;
+            string expected = $"status: waiting for both good and bad commits{Environment.NewLine}";
+            string actual = result.StandardOutput;
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(expected, actual);
-
+            Assert.True(result.IsSuccess);
+            Assert.Equal(expected, actual);
+        }
+        finally
+        {
+            await Git.BisectReset();
+        }
     }
 
     [Fact]
     public async Task CanResetABisect()
     {
-        IBisectable git = new GitService();
+        await Git.BisectReset();
+        string expectedRevisionHash = await Git.GetRevisionHash();
+        await Git.BisectStart();
 
-        await git.BisectReset();
-        string expectedRevisionHash = await git.GetRevisionHash();
-        await git.BisectStart();
-
-        BufferedCommandResult result = await git.BisectReset();
-        string actualRevisionHash = await git.GetRevisionHash();
+        BufferedCommandResult result = await Git.BisectReset();
+        string actualRevisionHash = await Git.GetRevisionHash();
 
         Assert.True(result.IsSuccess);
         Assert.Equal(expectedRevisionHash, actualRevisionHash);
@@ -64,12 +84,11 @@ public partial class GitCliTests
     [Fact]
     public async Task CanMarkBisectBad()
     {
-        IBisectable git = new GitService();
-        await git.BisectReset();
-        await git.BisectStart();
+        await Git.BisectReset();
+        await Git.BisectStart();
 
-        BufferedCommandResult result = await git.BisectBad();
-        await git.BisectReset();
+        BufferedCommandResult result = await Git.BisectBad();
+        await Git.BisectReset();
 
         string expected = $"status: waiting for good commit(s), bad commit known{Environment.NewLine}";
         string actual = result.StandardOutput;
@@ -81,12 +100,11 @@ public partial class GitCliTests
     [Fact]
     public async Task CanMarkBisectGood()
     {
-        IBisectable git = new GitService();
-        await git.BisectReset();
-        await git.BisectStart();
+        await Git.BisectReset();
+        await Git.BisectStart();
 
-        BufferedCommandResult result = await git.BisectGood();
-        await git.BisectReset();
+        BufferedCommandResult result = await Git.BisectGood();
+        await Git.BisectReset();
 
         string expected = $"status: waiting for bad commit, 1 good commit known{Environment.NewLine}";
         string actual = result.StandardOutput;
@@ -94,15 +112,14 @@ public partial class GitCliTests
         Assert.True(result.IsSuccess);
         Assert.Equal(expected, actual);
     }
+
     [Fact]
     public async Task CanGetCurrentBranchName()
     {
-        IBisectable git = new GitService();
+        string expected = string.Concat(MasterBranch, Environment.NewLine);
+        await Git.CheckoutCommit(MasterBranch);
 
-        string expected = string.Concat(masterBranch, Environment.NewLine);
-        await git.CheckoutCommit(masterBranch);
-
-        BufferedCommandResult result = await git.GetCurrentBranchName();
+        BufferedCommandResult result = await Git.GetCurrentBranchName();
         var actual = result.StandardOutput;
 
         Assert.True(result.IsSuccess);
@@ -112,25 +129,29 @@ public partial class GitCliTests
     [Fact]
     public async Task CanCheckoutRevision()
     {
-        IBisectable git = new GitService();
-        await git.CheckoutCommit(masterBranch);
-        string initialRevisionHash = await git.GetRevisionHash();
-        string previousRevisionHash = await git.GetRevisionHash(previousRevision);
+        try
+        {
+            await Git.CheckoutCommit(MasterBranch);
+            string initialRevisionHash = await Git.GetRevisionHash();
+            string previousRevisionHash = await Git.GetRevisionHash(PreviousRevision);
 
-        // act
-        BufferedCommandResult result = await git.CheckoutCommit(previousRevision);
+            // act
+            BufferedCommandResult result = await Git.CheckoutCommit(PreviousRevision);
 
-        string actualRevisionHash = await git.GetRevisionHash();
+            string actualRevisionHash = await Git.GetRevisionHash();
 
-        // assert
-        Assert.True(result.IsSuccess);
+            // assert
+            Assert.True(result.IsSuccess);
 
-        Assert.NotEqual(initialRevisionHash, previousRevisionHash);
-        Assert.NotEqual(initialRevisionHash, actualRevisionHash);
+            Assert.NotEqual(initialRevisionHash, previousRevisionHash);
+            Assert.NotEqual(initialRevisionHash, actualRevisionHash);
 
-        Assert.Equal(previousRevisionHash, actualRevisionHash);
-
-        // cleanup
-        await git.CheckoutCommit(masterBranch);
+            Assert.Equal(previousRevisionHash, actualRevisionHash);
+        }
+        finally
+        {
+            // cleanup
+            await Git.CheckoutCommit(MasterBranch);
+        }
     }
 }

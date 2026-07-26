@@ -5,15 +5,16 @@ using Playsect.Shared.Contracts;
 
 namespace Playsect.Shared.Services;
 
-public class CliService : ICommandLineTool
+public interface ICliService : ICommandLineTool
 {
-    private Command Command { get; set; }
-    public CliService(Command command)
-    {
-        Command = command;
-    }
+    Task<BufferedCommandResult> RunCommandWithArgs(string args);
+}
 
-    protected async Task<BufferedCommandResult> RunCommandWithArgs(string args)
+public class CliService(string executableName) : ICliService
+{
+    private Command Command { get; set; } = new Command(executableName);
+
+    public virtual async Task<BufferedCommandResult> RunCommandWithArgs(string args)
     {
         var result = await Command
         .WithArguments(args)
@@ -21,7 +22,7 @@ public class CliService : ICommandLineTool
         return result;
     }
 
-    public async Task<bool> IsInstalledAsync()
+    public virtual async Task<bool> IsInstalled()
     {
         var result = await RunCommandWithArgs("--version");
         return result;
